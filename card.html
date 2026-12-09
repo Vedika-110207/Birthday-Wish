@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Birthday Universe 💗</title>
+    <style>
+        :root {
+            --pink-light: #fff0f3;
+            --pink-primary: #f3708f;
+            --lavender: #e2d1f9;
+            --peach: #ffcad4;
+            --cream: #fff9ec;
+            --text-dark: #4a4a4a;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--pink-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Layout Helpers */
+        .section {
+            min-height: 100dvh;
+            padding: 40px 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .section.active {
+            display: flex;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1, h2 {
+            font-family: 'Georgia', serif;
+            color: var(--pink-primary);
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            background: white;
+            border: 2px solid var(--pink-primary);
+            color: var(--pink-primary);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            margin: 10px;
+            display: inline-block;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn--primary {
+            background: var(--pink-primary);
+            color: white;
+        }
+
+        /* Welcome Screen */
+        #welcome {
+            background: linear-gradient(135deg, var(--pink-light) 0%, var(--lavender) 100%);
+            position: relative;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.3;
+            animation: float 4s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: 20px;
+            width: 100%;
+            padding: 20px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.5);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--pink-primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Audio Control */
+        .audio-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+        }
+
+        /* Memories Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .photo-card {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            transform: rotate(calc(var(--r, 0deg)));
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--peach);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: white;
+        }
+        .music-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #ffb6c1;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    transition: 0.3s;
+}
+
+.music-btn:hover {
+    transform: scale(1.08);
+    background: #ff91a4;
+}
+
+        /* Challenges */
+        .challenge-box {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .mood-btns {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Envelope */
+        .envelope {
+            width: 150px;
+            height: 100px;
+            background: var(--peach);
+            margin: 20px auto;
+            position: relative;
+            cursor: pointer;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .photo-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 5px;
+    display: block;
+}
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: 0;
+            border-left: 75px solid transparent;
+            border-right: 75px solid transparent;
+            border-bottom: 50px solid var(--peach);
+        }
+
+        /* Modal / Message Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .overlay-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+        }
+
+        @media (min-width: 768px) {
+            .gallery { grid-template-columns: 1fr 1fr 1fr; }
+            .card-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="audio-toggle" id="musicToggle">
+        <span id="musicIcon">🎵</span>
+        <audio id="bgMusic" loop>
+            <!-- Replace with your chosen direct .mp3 link -->
+            <source src="" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <!-- WELCOME SCREEN -->
+    <section id="welcome" class="section active">
+        <div class="floating-heart" style="top: 10%; left: 10%;">💗</div>
+        <div class="floating-heart" style="top: 20%; right: 15%;">✨</div>
+        <div class="floating-heart" style="bottom: 15%; left: 20%;">🌸</div>
+        <div class="container">
+            <p class="slide__kicker">A Special Surprise for You</p>
+            <h1>Happy Birthday,<br>My Favourite Girl!!!</h1>
+            <p>Welcome to your own little universe. Its #TanVika</p>
+            <button class="btn btn--primary" onclick="nextSection('intro')">Start the Surprise ✨</button>
+        </div>
+    </section>
+
+    <!-- INTRO / GALLERY -->
+    <section id="intro" class="section">
+        <div class="container">
+            <h2>Our Little World</h2>
+            <p>Through every laugh, every long talk, and every adventure, you've made life so much brighter.</p>
+            
+            <div class="gallery">
+                <div class="photo-card" style="--r: -3deg">
+                    <div class="photo-placeholder"><img src="images/Photo1.jpeg" alt="Best friends"></div>
+                    <p style="font-size: 0.7rem; margin-top: 5px;">That one day...#Maffic Memory 📸</p>
+                </div>
+                <div class="photo-card" style="--r: 2deg">
+                    <div class="photo-placeholder"><img src="images/photo2.jpeg" alt="Best friends"></div>
+                    <p style="font-size: 0.7rem; margin-top: 5px;">Pure happiness ✨ Besties 💗</p>
+                </div>
+                <div class="photo-card" style="--r: -1deg">
+                    <div class="photo-placeholder"><img src="images/photo4.jpeg" alt="Best friends"></div>
+                    <p style="font-size: 0.7rem; margin-top: 5px;"> #Kathiyavad Memory 😅 </p>
+                </div>
+            </div>
+
+            <button class="btn" onclick="nextSection('reasons')">Why You're Special ➡️</button>
+        </div>
+    </section>
+
+    <!-- REASONS -->
+    <section id="reasons" class="section">
+        <div class="container">
+            <h2>Why I Adore You</h2>
+            <p>Click the cards to reveal a little secret...</p>
+            <div class="card-grid" id="reasonsGrid">
+                <!-- Dynamically generated -->
+            </div>
+            <button class="btn" onclick="nextSection('challenges')">Ready for Challenges? 🎮</button>
+        </div>
+    </section>
+
+    <!-- CHALLENGES -->
+    <section id="challenges" class="section">
+        <div class="container">
+            <h2>Birthday Challenges</h2>
+            <p>Complete all 6 to unlock the final surprise!</p>
+            
+            <div id="challengeDisplay" class="challenge-box">
+                <h3 id="challengeTitle">Challenge 1</h3>
+                <div id="challengeContent" style="margin: 20px 0;">
+                    <!-- Content changes via JS -->
+                </div>
+                <button class="btn btn--primary" id="challengeBtn">Done! ✨</button>
+            </div>
+            
+            <p id="challengeProgress">Challenge 1 of 6</p>
+        </div>
+    </section>
+
+    <!-- OPEN WHEN -->
+    <section id="envelopes" class="section">
+        <div class="container">
+            <h2>Open When...</h2>
+            <p>A little library of messages for whenever you need them.</p>
+            <div class="card-grid">
+                <div class="card" onclick="openEnvelope('sad')">Open when you're sad</div>
+                <div class="card" onclick="openEnvelope('motivation')">Open when you need motivation</div>
+                
+                <div class="card" onclick="openEnvelope('friendship')">Open when you want to remember us</div>
+            </div>
+            <button class="btn" onclick="nextSection('notes')">A Few More Notes 📝</button>
+        </div>
+    </section>
+
+    <!-- LITTLE NOTES -->
+    <section id="notes" class="section">
+        <div class="container">
+            <h2>Notes for Your Day</h2>
+            <div class="card-grid">
+                <div class="card" style="background: var(--cream);">Good morning, Birthday Girl! ☀️</div>
+                <div class="card" style="background: var(--pink-light);">You are so special. 💖</div>
+                <div class="card" style="background: var(--lavender);">Go chase those dreams! 🚀</div>
+                <div class="card" style="background: var(--peach);">Enjoy every second. 🎂</div>
+                <div class="card" style="background: var(--cream);">Good Day, Birthday Queen. 🌙</div>
+            </div>
+            <button class="btn btn--primary" onclick="nextSection('final')">The Final Gift 🎁</button>
+        </div>
+    </section>
+
+    <!-- FINAL SURPRISE -->
+    <section id="final" class="section">
+        <div class="container">
+            <h2 id="finalTitle">One Last Thing...</h2>
+            <div id="giftBox" style="font-size: 5rem; cursor: pointer; animation: float 2s infinite ease-in-out;">🎁</div>
+            <div id="finalMessage" style="display: none; margin-top: 30px;">
+                <div class="photo-card" style="max-width: 300px; margin: 0 auto 20px;">
+                    <div class="photo-placeholder" style="height: 200px;"><img src="images/photo3.jpeg" alt=""></div>
+                </div>
+                <blockquote style="font-style: italic; margin-bottom: 20px;">
+                    "No matter where life takes us, I'm always cheering for you."
+                </blockquote>
+                <p>To my best friend: You are the most incredible person I know. Happy Birthday!</p>
+                <button class="btn" onclick="location.reload()">Replay the Magic 💫</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay">
+        <div class="overlay-content">
+            <h3 id="overlayTitle"></h3>
+            <p id="overlayBody" style="margin: 20px 0;"></p>
+            <button class="btn" onclick="closeOverlay()">Close</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        // Data & Content
+        const reasons = [
+            "You always know how to make me laugh.",
+            "You listen without judgment.",
+            "Your kindness is contagious.",
+            "You're the strongest person I know.",
+            "We share the best inside jokes.",
+            "You believe in me when I don't.",
+            "Every day is better with you in it.",
+            "You're simply one of a kind."
+        ];
+
+        const envelopeMessages = {
+            sad: "Hey you. Take a deep breath. You've handled 100% of your bad days so far. I'm just a call away. 💖",
+            motivation: "You are capable of amazing things. Don't let a small hurdle stop your momentum! 🚀",
+            miss: "I miss you too! Let's schedule a date right now. Sending the biggest virtual hug. 🫂",
+            laugh: "Remember the time we tried to...? (Insert your funny memory here). You're hilarious! 😂",
+            friendship: "We have so many chapters written and so many more to go. Thank you for being my person. 👯‍♀️"
+        };
+
+        const challenges = [
+            { 
+                title: "Challenge 1: Smile Challenge", 
+                content: "Think of your happiest memory from this year. Smile as wide as you can for 5 seconds!",
+                btn: "I'm smiling! 😊"
+            },
+            { 
+                title: "Challenge 2: Favorite Memory", 
+                content: "Which of our memories makes you smile the most? Hold that thought for a moment.",
+                btn: "Thought of it! ❤️"
+            },
+            { 
+                title: "Challenge 3: Mood Check", 
+                content: "How are you feeling right now? Pick one below.",
+                type: "mood"
+            },
+            { 
+                title: "Challenge 4: A Secret Letter", 
+                content: "Click the envelope to read your birthday letter.",
+                type: "letter"
+            },
+            { 
+                title: "Challenge 5: Make 3 Wishes", 
+                content: "Close your eyes and make three big wishes for this year.",
+                btn: "Wishes made! 🕯️"
+            },
+            { 
+                title: "Challenge 6: The Unlock", 
+                content: "You've completed the journey! Ready for your gift?",
+                btn: "Ready! 🎁"
+            }
+        ];
+
+        let currentChallenge = 0;
+        let progress = 0;
+
+        // Navigation
+        function nextSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(id);
+            target.classList.add('active');
+            window.scrollTo(0, 0);
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const sections = ['welcome', 'intro', 'reasons', 'challenges', 'envelopes', 'notes', 'final'];
+            const activeId = document.querySelector('.section.active').id;
+            const index = sections.indexOf(activeId);
+            const percent = (index / (sections.length - 1)) * 100;
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        // Reasons Generation
+        const grid = document.getElementById('reasonsGrid');
+        reasons.forEach((reason, i) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `Reason #${i+1}`;
+            card.onclick = () => {
+                card.style.background = 'var(--pink-light)';
+                card.innerHTML = `<span style="font-size:0.9rem">${reason}</span>`;
+            };
+            grid.appendChild(card);
+        });
+
+        // Challenge Logic
+        function renderChallenge() {
+            const c = challenges[currentChallenge];
+            document.getElementById('challengeTitle').innerText = c.title;
+            const content = document.getElementById('challengeContent');
+            const btn = document.getElementById('challengeBtn');
+            
+            content.innerHTML = `<p>${c.content}</p>`;
+            btn.style.display = 'inline-block';
+            if(c.btn) btn.innerText = c.btn;
+
+            if(c.type === 'mood') {
+                btn.style.display = 'none';
+                content.innerHTML += `
+                    <div class="mood-btns">
+                        <button class="btn" onclick="completeChallenge('Happy! ✨')">Excited</button>
+                        <button class="btn" onclick="completeChallenge('Loved 💗')">Loved</button>
+                        <button class="btn" onclick="completeChallenge('Peaceful 🌸')">Peaceful</button>
+                    </div>
+                `;
+            } else if(c.type === 'letter') {
+                btn.style.display = 'none';
+                content.innerHTML += `<div class="envelope" onclick="openLetter()"></div>`;
+            }
+
+            document.getElementById('challengeProgress').innerText = `Challenge ${currentChallenge + 1} of 6`;
+        }
+
+        function completeChallenge(msg) {
+            if(msg) {
+                showOverlay("Birthday Note", `I'm so glad you're feeling ${msg}! You deserve all the joy today.`);
+            }
+            if(currentChallenge < challenges.length - 1) {
+                currentChallenge++;
+                renderChallenge();
+                fireConfetti(5);
+            } else {
+                nextSection('envelopes');
+            }
+        }
+
+        document.getElementById('challengeBtn').onclick = () => completeChallenge();
+
+        // Overlay & Interactions
+        function openEnvelope(type) {
+            showOverlay("Open When...", envelopeMessages[type]);
+        }
+
+        function openLetter() {
+            showOverlay("A Little Letter", "My dearest friend, Happy Birthday! Words cannot express how thankful I am for your presence in my life. You are a mine...");
+            completeChallenge();
+        }
+
+        function showOverlay(title, body) {
+            document.getElementById('overlayTitle').innerText = title;
+            document.getElementById('overlayBody').innerText = body;
+            document.getElementById('overlay').style.display = 'flex';
+        }
+
+        function closeOverlay() {
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // Final Gift
+        document.getElementById('giftBox').onclick = function() {
+            this.style.display = 'none';
+            document.getElementById('finalTitle').innerText = "Happy Birthday! 🎂";
+            document.getElementById('finalMessage').style.display = 'block';
+            fireConfetti(50);
+        };
+
+        // Music Toggle
+        const music = document.getElementById('bgMusic');
+        document.getElementById('musicToggle').onclick = () => {
+            if (music.paused) {
+                music.play();
+                document.getElementById('musicIcon').innerText = '⏸️';
+            } else {
+                music.pause();
+                document.getElementById('musicIcon').innerText = '🎵';
+            }
+        };
+
+        // Confetti logic
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function fireConfetti(count) {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: canvas.height + 10,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * 10,
+                    color: `hsl(${Math.random() * 360}, 70%, 70%)`,
+                    tilt: Math.random() * 10 - 10,
+                    velocity: Math.random() * 3 + 2
+                });
+            }
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r/2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r/2);
+                ctx.stroke();
+                
+                p.y -= p.velocity;
+                p.tilt += 0.05;
+                if(p.y < -10) particles.splice(i, 1);
+            });
+            requestAnimationFrame(drawConfetti);
+        }
+
+        renderChallenge();
+        drawConfetti();
+    </script>
+<audio id="bgMusic" loop>
+    <source src="audio/birthday-song.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicToggle" class="music-btn">
+    🎵 Play Music
+</button>
+</body>
+</html>
